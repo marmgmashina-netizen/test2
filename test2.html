@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Полный тест: Управление проектами и внедрение ИС (66-134)</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #eef2fa;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 20px 16px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 24px 28px 36px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            margin: 0 0 0.25rem 0;
+            color: #0b3b4f;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .shuffle-btn {
+            background: #f39c12;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #2c3e2f;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.15s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .shuffle-btn:hover {
+            background: #e67e22;
+            color: white;
+            transform: scale(0.97);
+        }
+        .sub {
+            color: #2c6e9e;
+            border-left: 4px solid #2c7da0;
+            padding-left: 16px;
+            margin-bottom: 28px;
+            font-weight: 400;
+        }
+        .progress-bar-container {
+            background-color: #e2e8f0;
+            border-radius: 20px;
+            height: 12px;
+            margin: 16px 0 24px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background-color: #2c7da0;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.2s ease;
+        }
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e0edf3;
+            border-radius: 28px;
+            padding: 18px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #0a2f42;
+        }
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 12px;
+            background: #fafdff;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #d5e3ec;
+        }
+        .option:hover {
+            background: #ecf5fa;
+            border-color: #9bb7c9;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .text-input {
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1px solid #cbdde6;
+            font-size: 1rem;
+            width: 100%;
+            max-width: 450px;
+            font-family: inherit;
+        }
+        .order-zone {
+            background: #f6fafd;
+            border-radius: 24px;
+            padding: 12px;
+            border: 1px dashed #8db3c9;
+        }
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 8px 0;
+        }
+        .order-item {
+            background: white;
+            border-radius: 60px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 1px solid #cde0ea;
+            cursor: grab;
+            user-select: none;
+        }
+        .drag-handle {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #5f7f9e;
+            cursor: grab;
+        }
+        .order-index {
+            font-weight: bold;
+            background: #e2ecf3;
+            border-radius: 30px;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-submit {
+            background: #1e6f5c;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            margin-top: 24px;
+            width: 100%;
+            transition: 0.15s;
+        }
+        .btn-submit:hover {
+            background: #0e5a49;
+            transform: scale(1.01);
+        }
+        .results {
+            background: #eef3f9;
+            border-radius: 28px;
+            padding: 20px 28px;
+            margin-top: 32px;
+            border-left: 6px solid #2c7da0;
+        }
+        .result-stats {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .mistake-list {
+            margin-top: 16px;
+        }
+        .mistake-item {
+            background: #fff5f0;
+            border-left: 5px solid #c23b22;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border-radius: 20px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.8rem;
+            color: #6c8dae;
+        }
+        @media (max-width: 650px) {
+            .container { padding: 16px; }
+            .question-card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 Управление проектами<br><span style="font-size:0.9rem;">ИС, PMBOK, Agile, 1С, внедрение</span>
+        <button class="shuffle-btn" id="shuffleBtn">🔄 Перемешать вопросы</button>
+    </h1>
+    <div class="sub">Полный тест по билетам (вопросы 66–134). Для каждого вопроса выберите вариант(ы) или введите ответ.</div>
+    <div class="progress-bar-container"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="questionsContainer"></div>
+    <button type="button" class="btn-submit" id="submitBtn">✅ Завершить тест и показать результаты</button>
+    <div id="resultsPanel" style="display: none;"></div>
+    <footer>Перетаскивайте строки в вопросах на порядок. Для текстовых ответов регистр не важен.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ПОЛНЫЙ СПИСОК ВОПРОСОВ (66-134) с явными вариантами для single/multiple
+    // Для single: варианты берутся из массива options, правильный — correct
+    // --------------------------------------------------------------
+    const masterQuestions = [
+        { id: 66, text: "Как называется процесс проверки соответствия спроектированного программного продукта требованиям и потребностям заказчика?", type: "text", correct: "валидация" },
+        { id: 67, text: "Укажите три документа, формируемых на стадии инициирования проекта:", type: "multiple", options: ["устав проекта","реестр заинтересованных сторон","реестр требований","анализ влияния заинтересованных сторон на проект","расписание проекта"], correct: ["устав проекта","реестр заинтересованных сторон","анализ влияния заинтересованных сторон на проект"] },
+        { id: 68, text: "Какая модель жизненного цикла предполагает выпуск на первом этапе продукта в базовой функциональности, а затем последовательное добавление новых функций?", type: "text", correct: "инкрементная" },
+        { id: 69, text: "Какая модель не требует для начала полной спецификации требований. Создание начинается с реализации части функционала, становящейся базой для определения дальнейших требований?", type: "text", correct: "итерационная" },
+        { id: 70, text: "Матрица ... ответственности — это инструмент планирования, который предназначен для установления связи работы, определенной в структуре проекта, с организационными единицами, субподрядчиками и отдельными сотрудниками. (вставьте слово)", type: "text", correct: "распределения" },
+        { id: 71, text: "Сколько выделяет групп процессов стандарт PMBOK?", type: "text", correct: "5" },
+        { id: 72, text: "Какое программирование сосредоточено на ПО, написании, тестировании и интеграции кода? (кратко)", type: "text", correct: "разработка" },
+        { id: 73, text: "Концепция, сосредоточенная на ликвидации потерь производственного процесса — это?", type: "text", correct: "lean" },
+        { id: 74, text: "Муда в идеологии бережливого производства означает", type: "text", correct: "потери" },
+        { id: 75, text: "Мури в идеологии бережливого производства означает", type: "text", correct: "перегрузка" },
+        { id: 76, text: "Мура в идеологии бережливого производства означает", type: "text", correct: "неравномерность" },
+        { id: 77, text: "Как называется список всех пользовательских историй, связанных с проектом (задач)?", type: "text", correct: "бэклог" },
+        { id: 78, text: "Стратегия долгосрочного развития продукта, с помощью которой владельцы описывают будущие функциональные возможности и сроки их выпуска — это", type: "text", correct: "дорожная карта" },
+        { id: 79, text: "Совокупность функциональных возможностей продукта, пригодных к использованию, выпускаемых для пользователей с целью сбора обратной связи и дохода — это", type: "text", correct: "релиз" },
+        { id: 80, text: "В каком методе обрабатывается три экспертных оценки срока? (аббревиатура)", type: "text", correct: "pert" },
+        { id: 82, text: "Стандарт PMBOK дает следующее определение проекту (выберите верное):", type: "single", options: [
+            "временный процесс, направленный на создание уникальных продуктов, услуг и/или результатов; это спланированный состав работ, требующий определенного количества времени, усилий и планирования для успешного завершения",
+            "уникальный набор процессов, состоящих из координированных и контролируемых работ с датами начала и окончания, которые выполняются для достижения целей проекта",
+            "это работы, планы, мероприятия и другие задачи, направленные на создание нового продукта (устройства, работы, услуги)"
+        ], correct: "временный процесс, направленный на создание уникальных продуктов, услуг и/или результатов; это спланированный состав работ, требующий определенного количества времени, усилий и планирования для успешного завершения" },
+        { id: 83, text: "Структурированный метод управления проектами, одобренный правительством Великобритании в качестве стандарта управления проектами в социальной сфере:", type: "single", options: ["PRINCE2","Lean","Agile","PMBOK"], correct: "PRINCE2" },
+        { id: 84, text: "Как называется методология быстрой адаптивной разработки:", type: "single", options: ["Agile","Waterfall","Six Sigma","CPM"], correct: "Agile" },
+        { id: 85, text: "Сколько Agile-манифест имеет базовых ценностей?", type: "text", correct: "4" },
+        { id: 86, text: "Сколько принципов заложено в Agile?", type: "text", correct: "12" },
+        { id: 87, text: "Что является объектом управления в системе управления проектом?", type: "single", options: ["Проект","Портфель проектов","Программа","Информационная система / технология","Качество проекта"], correct: "Проект" },
+        { id: 88, text: "Расположите группы процессов управления проектом в соответствующем порядке (инициация, планирование, исполнение, управление, закрытие):", type: "order", correct: ["Инициация","Планирование","Исполнение","Управление","Закрытие"] },
+        { id: 89, text: "PMBOK был разработан:", type: "single", options: ["PMI в США","APN в Великобритании","Международной ассоциацией УП в Японии"], correct: "PMI в США" },
+        { id: 90, text: "Каскадную модель разработки предлагает:", type: "single", options: ["Microsoft Solution Framework (MSF)","Custom Development Method","Extreme Programming (XP)","Rational Unified Process (RUP)"], correct: "Custom Development Method" },
+        { id: 91, text: "Реализация проекта требует выполнения определенного количества всевозможных мероприятий и работ, которые для удобства рассмотрения можно разделить на следующие группы:", type: "single", options: ["основную и дополнительную деятельность проекта","основную деятельность и деятельность по проверке проекта","основную деятельность и деятельность по обеспечению проекта","главную и второстепенную деятельность"], correct: "основную деятельность и деятельность по обеспечению проекта" },
+        { id: 92, text: "В деятельности по обеспечению проекта могут быть выделены следующие части (выберите все верные):", type: "multiple", options: ["формирование целей проекта","правовая деятельность","кадровая деятельность","базовое и детальное проектирование","сдача проекта","финансовая деятельность","анализ проблемы","эксплуатация проекта","организационная деятельность","информационная деятельность"], correct: ["правовая деятельность","кадровая деятельность","финансовая деятельность","организационная деятельность","информационная деятельность"] },
+        { id: 93, text: "Структура, содержащая процессы, действия и задачи, решаемые в ходе разработки, функционирования и сопровождения ИТ-проекта в течение ЖЦ от определения требований до его завершения, называется:", type: "single", options: ["методологией управления ИТ-проектами","универсальной концепцией менеджмента","непосредственным процессом разработки","моделью жизненного цикла проекта"], correct: "моделью жизненного цикла проекта" },
+        { id: 94, text: "Фазами, которые включает в себя Rational Unified Process (RUP), являются:", type: "single", options: ["начало и внедрение","исследование, построение и внедрение","начало, исследование, построение и внедрение","начало, построение и внедрение"], correct: "начало, исследование, построение и внедрение" },
+        { id: 95, text: "Microsoft Solution Framework (MSF) включает следующие фазы:", type: "single", options: ["анализ, проектирование, разработку, стабилизацию","исследование, построение и внедрение","начало, исследование, построение и внедрение","проектирование, разработку"], correct: "анализ, проектирование, разработку, стабилизацию" },
+        { id: 96, text: "Модель жизненного цикла информационных систем состоит из следующих стадий:", type: "single", options: ["разработки и внедрения, эксплуатации и поддержки проекта","планирования проекта, проектирования, разработки и внедрения, эксплуатации и поддержки, утилизации и обновления","планирования проекта, проектирования, разработки и внедрения проекта","проектирования, разработки и внедрения проекта"], correct: "планирования проекта, проектирования, разработки и внедрения, эксплуатации и поддержки, утилизации и обновления" },
+        { id: 97, text: "Достижение эффективного взаимодействия процессов управления проектами, обеспечивающих достижение целей проекта — это:", type: "single", options: ["управление содержанием","управление конфигурацией","управление сроками","управление интеграцией","управление рисками"], correct: "управление интеграцией" },
+        { id: 98, text: "Процессы и действия, обеспечивающие включение в проект всех работ, необходимых для успешного выполнения проекта, составляют:", type: "single", options: ["управление содержанием","управление сроками","управление интеграцией","управление рисками","управление качеством"], correct: "управление содержанием" },
+        { id: 99, text: "Процессы, обеспечивающие своевременное завершение проекта, составляют:", type: "single", options: ["управление содержанием","управление сроками","управление рисками","управление коммуникациями"], correct: "управление сроками" },
+        { id: 100, text: "Процессы, выполняемые в ходе планирования, разработки бюджета и контролирования затрат и обеспечивающие завершение проекта в рамках утвержденного бюджета, составляют:", type: "single", options: ["управление стоимостью","управление содержанием","управление сроками","управление интеграцией"], correct: "управление стоимостью" },
+        { id: 101, text: "Снижение последствий отрицательного воздействия вероятных событий, которые могут явиться причиной изменений качества, затрат, сроков или ухудшения технических характеристик, называется управлением:", type: "single", options: ["содержанием","интеграцией","рисками","качеством","коммуникациями"], correct: "рисками" },
+        { id: 102, text: "Процесс обеспечения эффективного использования человеческих ресурсов проекта, к которым относятся все участники проекта, называется управлением:", type: "single", options: ["человеческими ресурсами","стоимостью","содержанием","сроками","коммуникациями"], correct: "человеческими ресурсами" },
+        { id: 103, text: "Процесс идентификации и эффективного обеспечения всех участников проекта информацией о проекте, а также создания единого образа проекта внутри организации, называется управлением:", type: "single", options: ["человеческими ресурсами","рисками","качеством","коммуникациями"], correct: "коммуникациями" },
+        { id: 104, text: "Процесс управления аппаратными средствами, программным обеспечением, данными, а также документацией в ходе разработки, тестирования и использования информационных систем называется управлением:", type: "single", options: ["содержанием","конфигурацией","сроками","интеграцией"], correct: "конфигурацией" },
+        { id: 105, text: "Бизнес-направления, бизнес-процессы, охватываемые проектом автоматизации, представляют собой:", type: "single", options: ["технологические границы проекта","организационные границы проекта","функциональные границы проекта","географические границы проекта"], correct: "функциональные границы проекта" },
+        { id: 106, text: "Какие характеристики присущи проектам? (выберите несколько)", type: "multiple", options: ["уникальность продукта","ограниченность сроков исполнения","ограниченность выделенных ресурсов","наличие фиксированной команды исполнителей"], correct: ["уникальность продукта","ограниченность сроков исполнения","ограниченность выделенных ресурсов"] },
+        { id: 107, text: "Какие из указанных областей знаний управления проектами присутствуют в PMBOK?", type: "multiple", options: ["управление интеграцией","управление требованиями","управление коммуникациями","управление изменениями","управление планированием"], correct: ["управление интеграцией","управление коммуникациями"] },
+        { id: 108, text: "Каковы положительные результаты использования методологии внедрения ИС для заказчика проекта?", type: "multiple", options: ["создание решения, оптимально соответствующего требованиям клиента","уменьшение рисков проекта","появляется методическая база для обучения новых сотрудников стандартным методам внедрения"], correct: ["создание решения, оптимально соответствующего требованиям клиента","уменьшение рисков проекта","появляется методическая база для обучения новых сотрудников стандартным методам внедрения"] },
+        { id: 109, text: "Управление рисками — это:", type: "single", options: [
+            "метод исследования системы, который начинается с общего обзора и затем детализируется, приобретая иерархическую структуру с большим числом уровней",
+            "процесс получения логической модели системы вместе со строго сформулированными целями, поставленными перед нею, а также написания спецификаций физической системы, удовлетворяющей этим требованиям",
+            "содержание большого штата квалифицированных специалистов из различных областей в организации",
+            "процессы, связанные с идентификацией, анализом рисков и принятием решений, которые включают максимизацию положительных и минимизацию отрицательных последствий наступления рисковых событий"
+        ], correct: "процессы, связанные с идентификацией, анализом рисков и принятием решений, которые включают максимизацию положительных и минимизацию отрицательных последствий наступления рисковых событий" },
+        { id: 110, text: "Что относится к процессам планирования? (выберите несколько)", type: "multiple", options: ["Планирование коммуникациями","Определение бюджета","Контроль содержания","Сбор требований","Контроль расписания"], correct: ["Планирование коммуникациями","Определение бюджета","Сбор требований"] },
+        { id: 111, text: "Методология, сосредоточенная на выявлении и устранении ограничений, которые уменьшают пропускную способность:", type: "single", options: ["Теория ограничений","Экстремальное программирование","Бережливое производство","Гибкие методологии"], correct: "Теория ограничений" },
+        { id: 112, text: "В методологии Scrum в начале недели проводятся (что?)", type: "text", correct: "планирование спринта" },
+        { id: 113, text: "В методологии управления проектами Scrum каждый день проводятся (название события):", type: "text", correct: "daily scrum" },
+        { id: 114, text: "Как называется элемент коммуникации, когда демонстрируется продукт, созданный в ходе спринта?", type: "text", correct: "обзор спринта" },
+        { id: 115, text: "Процесс, в котором с помощью управленческих технологий решаются рассогласования технического и личностного характера, называется:", type: "text", correct: "управление конфликтами" },
+        { id: 116, text: "Процесс идентификации и эффективного обеспечения участников проекта информацией, создания единого образа проекта внутри организации, называется управлением", type: "text", correct: "коммуникациями" },
+        { id: 117, text: "Кто относится к субъектам управления проектом? (несколько)", type: "multiple", options: ["Заказчик","Исполнитель","Команда проекта","Пользователи"], correct: ["Заказчик","Исполнитель","Команда проекта"] },
+        { id: 118, text: "При разработке расписания проекта учитываются следующие варианты ограничения по времени:", type: "single", options: ["требуемые события и контрольные даты","требуемые и контрольные события","требуемые и контрольные даты","требуемые даты и контрольные события"], correct: "требуемые даты и контрольные события" },
+        { id: 119, text: "Наиболее надежным способом разрешения конфликтов, требующим длительной выработки решения, является:", type: "single", options: ["поиск компромисса посредством сглаживания","принуждение","решение проблемы — нахождение единственного правильного решения","отстранение от конфликта"], correct: "решение проблемы — нахождение единственного правильного решения" },
+        { id: 120, text: "Кто не входит в состав действующих лиц проекта? (выберите два)", type: "multiple", options: ["менеджер проекта","спонсор","руководитель функционального подразделения","топ-менеджер компании-заказчика","топ-менеджер компании-исполнителя"], correct: ["топ-менеджер компании-заказчика","топ-менеджер компании-исполнителя"] },
+        { id: 121, text: "Кто осуществляет мониторинг окружения проекта с целью выявления изменений, способных повлиять на выполнение работ?", type: "single", options: ["менеджер проекта","спонсор проекта","руководитель функционального подразделения"], correct: "менеджер проекта" },
+        { id: 122, text: "Что нужно делать на этапе формирования команды проекта для обеспечения нужного влияния на действующих лиц окружения проекта? (все варианты верны)", type: "multiple", options: ["вовлечь действующих лиц в процесс определения проекта и использовать их идеи","установить формальные, рабочие и неформальные отношения с действующими лицами","рассматривать их как членов команды проекта, при необходимости приглашать на совещания по проекту"], correct: ["вовлечь действующих лиц в процесс определения проекта и использовать их идеи","установить формальные, рабочие и неформальные отношения с действующими лицами","рассматривать их как членов команды проекта, при необходимости приглашать на совещания по проекту"] },
+        { id: 123, text: "Какие процессы включает в себя управление коммуникациями?", type: "multiple", options: ["Планирование управления коммуникациями","Управление коммуникациями","Мониторинг коммуникаций","Исполнение коммуникаций"], correct: ["Планирование управления коммуникациями","Управление коммуникациями","Мониторинг коммуникаций"] },
+        { id: 124, text: "Что относится к барьерам коммуникаций?", type: "multiple", options: ["Культурные","Языковые","Гендерные","Пользователи","Внутриличностный"], correct: ["Культурные","Языковые","Гендерные","Внутриличностный"] },
+        { id: 125, text: "Какие средства являются инструментами для управления проектами и коммуникациями?", type: "multiple", options: ["YouGile","ARIS","Битрикс24","RunaWFE"], correct: ["YouGile","Битрикс24"] },
+        { id: 126, text: "Что относится к видам коммуникаций по типу используемых средств?", type: "multiple", options: ["Речевая","Паралингвистическая (жест, мимика, мелодия)","Вещественно-знаковая (текст)","Массовая","Формальная"], correct: ["Речевая","Паралингвистическая (жест, мимика, мелодия)","Вещественно-знаковая (текст)"] },
+        { id: 127, text: "Виды коммуникаций по способу передачи:", type: "multiple", options: ["Устная","Письменная","Видео","Вербальная","Официальная"], correct: ["Устная","Письменная","Вербальная"] },
+        { id: 128, text: "С помощью каких средств проводят виртуальные совещания?", type: "multiple", options: ["YouGile","Spider Project","Яндекс Телемост","Zulip","SberJazz","E-mail"], correct: ["Яндекс Телемост","SberJazz"] },
+        { id: 129, text: "Что из перечисленного относится к программам для управления проектами, с помощью которых можно осуществлять коммуникации?", type: "multiple", options: ["YouGile","Spider Project","Bitrix24","Мегаплан","Discord","Zulip"], correct: ["YouGile","Bitrix24","Мегаплан"] },
+        { id: 130, text: "Что из перечисленного относится к программам управления и планирования проектной деятельности?", type: "multiple", options: ["Spider Project","Bitrix24","Discord","Zulip"], correct: ["Spider Project","Bitrix24"] },
+        { id: 131, text: "Технология быстрого результата (1С:ТБР) внедрения ИС основывается на:", type: "multiple", options: ["Экстремальном программировании","Нестандартное внедрение","Опыт партнеров","Стандартном внедрении","Чек-лист проекта"], correct: ["Экстремальном программировании","Опыт партнеров","Стандартном внедрении"] },
+        { id: 132, text: "Свод знаний по планированию, организации и контролю реализации проектов создания и внедрения информационных систем на базе программных продуктов фирмы «1С»?", type: "single", options: ["Технология быстрого результата","Технология корпоративного внедрения","Методика последовательного приближения"], correct: "Технология корпоративного внедрения" },
+        { id: 133, text: "Шаблоны каких видов документов представлены в 1С:ТКВ (технология корпоративного внедрения)?", type: "multiple", options: ["Предметные документы","Устав компании","План-график проекта","Финансовые документы","Организационные (управленческие документы)","Документы бухгалтерской отчетности"], correct: ["Предметные документы","План-график проекта","Организационные (управленческие документы)"] },
+        { id: 134, text: "Документ, в котором перечислены цели проекта, его ключевые этапы, контрольные даты и ответственные исполнители, называется:", type: "single", options: ["Сетевой график","Календарный план","Дорожная карта","Устав проекта"], correct: "Устав проекта" }
+    ];
+
+    let currentQuestions = [...masterQuestions];
+    let userAnswers = {};
+    let orderState = {};
+
+    function normalizeText(str) {
+        if (!str) return "";
+        return str.toString().trim().toLowerCase().replace(/[^а-яa-z0-9]/g, '');
+    }
+
+    function renderForm() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+        currentQuestions.forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.dataset.qid = q.id;
+            const titleSpan = document.createElement('div');
+            titleSpan.className = 'question-text';
+            titleSpan.innerText = `${q.id}. ${q.text}`;
+            card.appendChild(titleSpan);
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options-area';
+
+            if (q.type === 'single') {
+                (q.options || []).forEach(opt => {
+                    const label = document.createElement('label');
+                    label.className = 'option';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `q${q.id}`;
+                    radio.value = opt;
+                    if (userAnswers[q.id] === opt) radio.checked = true;
+                    radio.addEventListener('change', () => { userAnswers[q.id] = opt; updateProgress(); });
+                    label.appendChild(radio);
+                    label.appendChild(document.createTextNode(opt));
+                    optionsDiv.appendChild(label);
+                });
+            } else if (q.type === 'multiple') {
+                (q.options || []).forEach(opt => {
+                    const label = document.createElement('label');
+                    label.className = 'option';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.value = opt;
+                    const saved = userAnswers[q.id] || [];
+                    if (saved.includes(opt)) cb.checked = true;
+                    cb.addEventListener('change', (e) => {
+                        let current = userAnswers[q.id] || [];
+                        if (e.target.checked) current.push(opt);
+                        else current = current.filter(v => v !== opt);
+                        userAnswers[q.id] = current;
+                        updateProgress();
+                    });
+                    label.appendChild(cb);
+                    label.appendChild(document.createTextNode(opt));
+                    optionsDiv.appendChild(label);
+                });
+            } else if (q.type === 'text') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = 'Введите ответ...';
+                input.className = 'text-input';
+                if (userAnswers[q.id]) input.value = userAnswers[q.id];
+                input.addEventListener('input', (e) => { userAnswers[q.id] = e.target.value.trim(); updateProgress(); });
+                optionsDiv.appendChild(input);
+            } else if (q.type === 'order') {
+                if (!orderState[q.id]) orderState[q.id] = [...q.correct];
+                const stored = orderState[q.id];
+                const containerOrder = document.createElement('div');
+                containerOrder.className = 'order-zone';
+                const listDiv = document.createElement('div');
+                listDiv.className = 'order-list';
+                const renderOrder = () => {
+                    listDiv.innerHTML = '';
+                    stored.forEach((item, idx) => {
+                        const div = document.createElement('div');
+                        div.className = 'order-item';
+                        div.draggable = true;
+                        div.setAttribute('data-idx', idx);
+                        div.innerHTML = `<span class="drag-handle">☰</span><span class="order-index">${idx+1}</span><span>${item}</span>`;
+                        div.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', idx); div.classList.add('dragging'); });
+                        div.addEventListener('dragend', e => div.classList.remove('dragging'));
+                        div.addEventListener('dragover', e => e.preventDefault());
+                        div.addEventListener('drop', e => {
+                            e.preventDefault();
+                            const from = parseInt(e.dataTransfer.getData('text/plain'));
+                            const to = idx;
+                            if (!isNaN(from) && to !== from) {
+                                const moved = stored.splice(from,1)[0];
+                                stored.splice(to,0,moved);
+                                orderState[q.id] = stored;
+                                userAnswers[q.id] = stored;
+                                renderOrder();
+                                updateProgress();
+                            }
+                        });
+                        listDiv.appendChild(div);
+                    });
+                };
+                renderOrder();
+                containerOrder.appendChild(listDiv);
+                optionsDiv.appendChild(containerOrder);
+                if (!userAnswers[q.id]) userAnswers[q.id] = stored;
+            }
+            card.appendChild(optionsDiv);
+            container.appendChild(card);
+        });
+        updateProgress();
+    }
+
+    function updateProgress() {
+        let answered = 0;
+        currentQuestions.forEach(q => {
+            const ans = userAnswers[q.id];
+            if (ans !== undefined && ans !== null && ans !== "") {
+                if (Array.isArray(ans)) { if (ans.length > 0) answered++; }
+                else answered++;
+            }
+        });
+        const percent = (answered / currentQuestions.length) * 100;
+        document.getElementById('progressFill').style.width = percent + '%';
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function reshuffleQuestions() {
+        currentQuestions = shuffleArray([...masterQuestions]);
+        orderState = {};
+        renderForm();
+        document.getElementById('resultsPanel').style.display = 'none';
+    }
+
+    function checkAll() {
+        for (let q of currentQuestions) {
+            if (q.type === 'order' && orderState[q.id]) {
+                userAnswers[q.id] = orderState[q.id];
+            }
+        }
+        let correctCount = 0;
+        let mistakes = [];
+        for (let q of currentQuestions) {
+            const user = userAnswers[q.id];
+            let isCorrect = false;
+            if (q.type === 'single') {
+                isCorrect = (user === q.correct);
+            } else if (q.type === 'multiple') {
+                const userSet = new Set(user || []);
+                const correctSet = new Set(q.correct);
+                isCorrect = (userSet.size === correctSet.size && [...userSet].every(v => correctSet.has(v)));
+            } else if (q.type === 'text') {
+                const normUser = normalizeText(user || "");
+                const normCorrect = normalizeText(q.correct);
+                isCorrect = normUser === normCorrect;
+            } else if (q.type === 'order') {
+                const orderArr = user || orderState[q.id];
+                isCorrect = (Array.isArray(orderArr) && JSON.stringify(orderArr) === JSON.stringify(q.correct));
+            }
+            if (isCorrect) correctCount++;
+            else {
+                mistakes.push({ id: q.id, text: q.text, correct: q.correct, userAnswer: user });
+            }
+        }
+        const percent = Math.round((correctCount / currentQuestions.length) * 100);
+        const resultDiv = document.getElementById('resultsPanel');
+        let mistakesHtml = '<div class="mistake-list"><h3>🔍 Ошибки и верные ответы:</h3>';
+        if (mistakes.length === 0) mistakesHtml += '<p>🎉 Поздравляем! Вы ответили верно на все вопросы!</p>';
+        else {
+            for (let m of mistakes) {
+                let correctFormatted = Array.isArray(m.correct) ? m.correct.join(', ') : m.correct;
+                let userFormatted = (m.userAnswer && Array.isArray(m.userAnswer)) ? m.userAnswer.join(', ') : (m.userAnswer || 'не указан');
+                mistakesHtml += `<div class="mistake-item"><strong>Вопрос ${m.id}:</strong> ${m.text}<br>✔ Верный ответ: ${correctFormatted}<br>✘ Ваш ответ: ${userFormatted}</div>`;
+            }
+        }
+        mistakesHtml += '</div>';
+        resultDiv.innerHTML = `<div class="results"><div class="result-stats">📊 Результат: ${percent}% (${correctCount}/${currentQuestions.length})</div>${mistakesHtml}</div>`;
+        resultDiv.style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', checkAll);
+    document.getElementById('shuffleBtn').addEventListener('click', reshuffleQuestions);
+    renderForm();
+</script>
+</body>
+</html>
